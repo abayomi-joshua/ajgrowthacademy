@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ec"><title>Confirming your registration | Build With AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ec;color:#17211c;font:16px/1.6 "DM Sans",Arial,sans-serif;padding:24px}.card{width:min(100%,520px);background:#fffefa;border:1px solid #dedfd7;border-radius:22px;padding:34px}.mark{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#1e6548}.card h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:18px 0 10px}.muted{color:#65716a}.btn{display:inline-block;background:#1e6548;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;margin-top:16px}.status{margin-top:16px;font-weight:700}
+</style></head><body><main class="card"><div class="mark">ABAYOMI JOSHUA / BUILD WITH AI</div><h1 id="heading">Confirming your payment</h1><p class="muted" id="message">Please wait while we verify your Paystack transaction securely.</p><div class="status" id="status"></div><a class="btn" href="./index.html">Back to masterclass</a></main>
+<script>
+const SUPABASE_URL = "https://mcvuyajoodxlxryvxhsh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_r8yRT89hpfPJo6-Fv0Rtbg_ldH1kt7m";
+const params = new URLSearchParams(location.search);
+const reference = params.get("reference") || params.get("trxref");
+const heading = document.getElementById("heading");
+const message = document.getElementById("message");
+const status = document.getElementById("status");
+(async () => {
+  if (!reference) { heading.textContent = "Payment reference not found"; message.textContent = "We could not find a transaction reference in this return link. If you completed payment, please contact the organiser with your Paystack receipt."; return; }
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/verify-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+      body: JSON.stringify({ reference })
+    });
+    const result = await response.json();
+    if (!response.ok || result.status !== "success") throw new Error(result.error || "Verification is pending.");
+    heading.textContent = "Your registration is confirmed";
+    message.textContent = "Your payment has been verified. Thank you for registering for Build With AI.";
+    status.textContent = "Payment confirmed ✓";
+  } catch {
+    heading.textContent = "We are checking your payment";
+    message.textContent = "Your payment may still be processing. Please do not pay again. If you completed payment, your registration will be confirmed once Paystack's verification is complete.";
+    status.textContent = "Verification pending";
+  }
+})();
+</script></body></html>
