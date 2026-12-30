@@ -1,0 +1,17 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/masterclass"
+  to = "/"
+  status = 200
+
+[[redirects]]
+  from = "/masterclass/"
+  to = "/"
+  status = 200
+
+[[redirects]]
+  from = "/build-with-ai"
+  to = "/build-with-ai/"
+  status = 301
