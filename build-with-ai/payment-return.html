@@ -1,8 +1,32 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ec"><title>Confirming your registration | Build With AI</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ec">
+<title>Registration status | Build With AI</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ec;color:#17211c;font:16px/1.6 "DM Sans",Arial,sans-serif;padding:24px}.card{width:min(100%,520px);background:#fffefa;border:1px solid #dedfd7;border-radius:22px;padding:34px}.mark{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#1e6548}.card h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:18px 0 10px}.muted{color:#65716a}.btn{display:inline-block;background:#1e6548;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;margin-top:16px}.status{margin-top:16px;font-weight:700}
-</style></head><body><main class="card"><div class="mark">ABAYOMI JOSHUA / BUILD WITH AI</div><h1 id="heading">Confirming your payment</h1><p class="muted" id="message">Please wait while we verify your Paystack transaction securely.</p><div class="status" id="status"></div><a class="btn" href="./index.html">Back to masterclass</a></main>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ec;color:#17211c;font:16px/1.6 "DM Sans",Arial,sans-serif;padding:24px}.card{width:min(100%,560px);background:#fffefa;border:1px solid #dedfd7;border-radius:22px;padding:34px}.mark{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#1e6548}.card h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:18px 0 10px}.muted{color:#65716a}.status{margin-top:16px;font-weight:700}.details{margin:22px 0;padding:18px;background:#f5f3ec;border-radius:14px}.details p{margin:5px 0}.next{margin-top:22px}.next h2{font-size:18px;margin:0 0 8px}.next ol{padding-left:21px;color:#536057}.next li{margin:8px 0}.btn{display:inline-block;background:#1e6548;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:700;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="mark">ABAYOMI JOSHUA / BUILD WITH AI</div>
+<h1 id="heading">Confirming your payment</h1>
+<p class="muted" id="message">Please wait while we verify your Paystack transaction securely. Do not close this page.</p>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="details" id="details" hidden></div>
+<section class="next" id="next" hidden>
+<h2>What happens next?</h2>
+<ol>
+<li>Your registration is now recorded as paid. You do not need to pay again.</li>
+<li>The first cohort schedule will be announced when 20 paid registrations have been reached.</li>
+<li>We will send the class schedule and joining instructions to the email address and WhatsApp number you registered with, at least 7 days before the first class.</li>
+<li>Keep this confirmation page and your Paystack receipt for your records. Check your inbox and spam folder for updates.</li>
+</ol>
+<p class="muted">This registration confirms your place in the cohort. Live class access details will be shared closer to the class date.</p>
+</section>
+<a class="btn" href="./index.html">Back to Build With AI</a>
+</main>
 <script>
 const SUPABASE_URL = "https://mcvuyajoodxlxryvxhsh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_r8yRT89hpfPJo6-Fv0Rtbg_ldH1kt7m";
@@ -11,8 +35,15 @@ const reference = params.get("reference") || params.get("trxref");
 const heading = document.getElementById("heading");
 const message = document.getElementById("message");
 const status = document.getElementById("status");
+const details = document.getElementById("details");
+const next = document.getElementById("next");
 (async () => {
-  if (!reference) { heading.textContent = "Payment reference not found"; message.textContent = "We could not find a transaction reference in this return link. If you completed payment, please contact the organiser with your Paystack receipt."; return; }
+  if (!reference) {
+    heading.textContent = "Payment reference not found";
+    message.textContent = "We could not find a transaction reference in this return link. If you completed payment, keep your Paystack receipt and contact the organiser.";
+    status.textContent = "We need to check your transaction.";
+    return;
+  }
   try {
     const response = await fetch(SUPABASE_URL + "/functions/v1/verify-payment", {
       method: "POST",
@@ -21,13 +52,23 @@ const status = document.getElementById("status");
     });
     const result = await response.json();
     if (!response.ok || result.status !== "success") throw new Error(result.error || "Verification is pending.");
-    heading.textContent = "Your registration is confirmed";
-    message.textContent = "Your payment has been verified. Thank you for registering for Build With AI.";
+    heading.textContent = "Your registration is confirmed!";
+    message.textContent = "Your payment has been verified successfully. Welcome to Build With AI.";
     status.textContent = "Payment confirmed ✓";
+    if (result.registration) {
+      const r = result.registration;
+      details.hidden = false;
+      details.innerHTML = "<p><strong>Registration name:</strong> " + escapeHtml(r.full_name || "") + "</p><p><strong>Email:</strong> " + escapeHtml(r.email || "") + "</p><p><strong>Programme:</strong> " + escapeHtml(r.cohort_title || "Build With AI") + "</p><p><strong>Registration status:</strong> Paid</p>";
+    }
+    next.hidden = false;
   } catch {
     heading.textContent = "We are checking your payment";
-    message.textContent = "Your payment may still be processing. Please do not pay again. If you completed payment, your registration will be confirmed once Paystack's verification is complete.";
+    message.textContent = "Your payment may still be processing. Please do not pay again. Your transaction will be checked against Paystack before your registration is marked as paid.";
     status.textContent = "Verification pending";
   }
 })();
-</script></body></html>
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+</script>
+</body></html>
