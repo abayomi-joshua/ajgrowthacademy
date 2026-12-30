@@ -38,6 +38,8 @@ const login=document.getElementById("login"), dashboard=document.getElementById(
 const emailForm=document.getElementById("email-form"), otpForm=document.getElementById("otp-form");
 const emailInput=document.getElementById("email"), statusBox=document.getElementById("login-status");
 let loginEmail="";
+const emailFromLink=new URLSearchParams(location.search).get("email");
+if(emailFromLink){emailInput.value=emailFromLink;loginEmail=emailFromLink.trim().toLowerCase()}
 emailForm.addEventListener("submit",async e=>{
  e.preventDefault(); loginEmail=emailInput.value.trim().toLowerCase();
  const btn=document.getElementById("send-code");btn.disabled=true;statusBox.textContent="Sending your secure sign-in code...";
