@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ec">
+<title>Student Portal | Build With AI</title>
+<style>
+:root{--paper:#f5f3ec;--ink:#17211c;--muted:#65716a;--green:#1e6548;--green2:#174d38;--line:#dedfd7;--white:#fffefa;--orange:#d97845}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "DM Sans",Arial,sans-serif}.wrap{width:min(960px,calc(100% - 32px));margin:36px auto}.brand{font-weight:800;letter-spacing:1px;color:var(--green);font-size:12px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.head a{color:var(--green);font-weight:700;text-decoration:none}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;margin:16px 0}.login{max-width:480px;margin:50px auto}.eyebrow{color:var(--orange);font-weight:800;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}h1,h2,h3{font-family:Manrope,Arial,sans-serif;line-height:1.15;letter-spacing:-.7px}h1{font-size:34px;margin:10px 0}h2{font-size:21px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}label{font-size:13px;font-weight:700;display:block;margin:15px 0 6px}input{width:100%;padding:14px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}.btn{display:inline-flex;justify-content:center;align-items:center;border:0;border-radius:999px;padding:13px 20px;background:var(--green);color:white;text-decoration:none;font-weight:700;cursor:pointer;margin-top:14px}.btn.secondary{background:#e6eee8;color:var(--green)}.btn:disabled{opacity:.55;cursor:wait}.status{font-size:14px;margin-top:12px;min-height:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}.wide{grid-column:1/-1}.pill{display:inline-block;border-radius:999px;background:#e6eee8;color:var(--green);padding:5px 10px;font-size:12px;font-weight:800}.item{padding:14px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item strong{display:block}.muted{color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.wrap{margin:20px auto}.card{padding:20px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="head"><div class="brand">ABAYOMI JOSHUA / BUILD WITH AI</div><a href="./index.html">Back to masterclass</a></header>
+<section id="login" class="card login">
+<div class="eyebrow">Student access</div><h1>Your learning dashboard.</h1>
+<p>Enter the email address you used when registering or the email you used at Paystack checkout. We will send you a one-time verification code. No password is needed.</p>
+<form id="email-form"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><button class="btn" id="send-code">Send sign-in code</button></form>
+<form id="otp-form" hidden><label for="otp">Enter the code sent to your email</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" required placeholder="Verification code"><button class="btn" id="verify-code">Verify and open dashboard</button></form>
+<div class="status" id="login-status" role="status" aria-live="polite"></div>
+</section>
+<section id="dashboard" hidden>
+<div class="card"><div class="eyebrow">Your student space</div><h1 id="welcome">Welcome.</h1><p id="program"></p><span class="pill">Payment confirmed</span></div>
+<div class="grid">
+<article class="tile"><h2>Class schedule</h2><div id="schedule" class="muted">The class date and timetable will be announced here.</div></article>
+<article class="tile"><h2>Google Meet</h2><div id="meet" class="muted">Your class link will appear here when published.</div></article>
+<article class="tile"><h2>WhatsApp group</h2><p>Join the official group for class updates and community notices.</p><div id="whatsapp" class="muted">The group invitation will appear here shortly.</div></article>
+<article class="tile"><h2>Learning resources</h2><div id="resources" class="muted">Recordings and learning materials will appear here as they are published.</div></article>
+<article class="tile wide"><h2>Announcements</h2><div id="announcements" class="muted">There are no announcements yet. Check back here for class updates.</div></article>
+</div>
+<button class="btn secondary" id="signout">Sign out</button>
+</section>
+</main>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const supabase=createClient("https://mcvuyajoodxlxryvxhsh.supabase.co","sb_publishable_r8yRT89hpfPJo6-Fv0Rtbg_ldH1kt7m");
+const login=document.getElementById("login"), dashboard=document.getElementById("dashboard");
+const emailForm=document.getElementById("email-form"), otpForm=document.getElementById("otp-form");
+const emailInput=document.getElementById("email"), statusBox=document.getElementById("login-status");
+let loginEmail="";
+emailForm.addEventListener("submit",async e=>{
+ e.preventDefault(); loginEmail=emailInput.value.trim().toLowerCase();
+ const btn=document.getElementById("send-code");btn.disabled=true;statusBox.textContent="Sending your secure sign-in code...";
+ const {error}=await supabase.auth.signInWithOtp({email:loginEmail,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+ btn.disabled=false;
+ if(error){statusBox.textContent=error.message;return}
+ otpForm.hidden=false;emailForm.hidden=true;statusBox.textContent="Check your inbox and spam folder. Enter the one-time code here.";
+});
+otpForm.addEventListener("submit",async e=>{
+ e.preventDefault();const btn=document.getElementById("verify-code");btn.disabled=true;statusBox.textContent="Verifying your email...";
+ const {error}=await supabase.auth.verifyOtp({email:loginEmail,token:document.getElementById("otp").value.trim(),type:"email"});
+ btn.disabled=false;
+ if(error){statusBox.textContent=error.message;return}
+ await loadDashboard();
+});
+async function loadDashboard(){
+ const {data,error}=await supabase.rpc("get_student_dashboard");
+ if(error){statusBox.textContent=error.message.includes("No confirmed paid registration")?"We couldn't find a confirmed payment for this email. Please try the other email address you used during registration or Paystack checkout.":error.message;await supabase.auth.signOut();return}
+ login.hidden=true;dashboard.hidden=false;
+ const r=data.registration,c=data.cohort;
+ document.getElementById("welcome").textContent="Welcome, "+r.full_name+".";
+ document.getElementById("program").textContent=c.title+" · Registered "+(r.paid_at?new Date(r.paid_at).toLocaleDateString():"");
+ const schedule=document.getElementById("schedule");
+ if(c.starts_at){schedule.textContent=new Date(c.starts_at).toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})}
+ else schedule.textContent="The class date and timetable will be announced here. You will also receive an email update.";
+ const meet=document.getElementById("meet");
+ if(c.google_meet_url){meet.innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+safeUrl(c.google_meet_url)+'">Open Google Meet</a>'}
+ const wa=document.getElementById("whatsapp");
+ if(c.whatsapp_invite_url){wa.innerHTML='<a class="btn" target="_blank" rel="noopener" href="'+safeUrl(c.whatsapp_invite_url)+'">Join WhatsApp group</a>'}
+ const sessions=data.sessions||[], resources=document.getElementById("resources");
+ if(sessions.length){resources.innerHTML=sessions.map(s=>'<div class="item"><strong>'+esc(s.title)+'</strong>'+(s.starts_at?'<span class="muted">'+new Date(s.starts_at).toLocaleString()+'</span>':'')+(s.recording_url?'<br><a href="'+safeUrl(s.recording_url)+'" target="_blank" rel="noopener">Watch recording</a>':'')+(s.notes?'<p>'+esc(s.notes)+'</p>':'')+'</div>').join("")}
+ const anns=data.announcements||[],ann=document.getElementById("announcements");
+ if(anns.length)ann.innerHTML=anns.map(a=>'<div class="item"><strong>'+esc(a.title)+'</strong><p>'+esc(a.body)+'</p><small class="muted">'+(a.published_at?new Date(a.published_at).toLocaleString():"")+'</small></div>').join("");
+}
+function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeUrl(v){try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}
+document.getElementById("signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
+supabase.auth.getSession().then(async({data})=>{if(data.session)await loadDashboard()});
+</script></body></html>
