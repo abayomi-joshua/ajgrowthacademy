@@ -67,4 +67,8 @@ This repository contains the website frontend. Supabase database tables, Edge Fu
 
 ## Admin dashboard
 
-The private academy management portal is available at `/admin/` after deployment. It uses Supabase Auth magic-link sign-in and database Row Level Security. The only currently allowlisted administrator is the academy owner email configured in the SQL migration. Add the deployed site's origin to Supabase Authentication → URL Configuration → Redirect URLs before using magic-link sign-in. Never put Supabase service-role keys or Paystack secret keys in this repository.
+The private academy management portal is available at `/admin/`. It uses Supabase Auth email magic links and database Row Level Security.
+
+The one-time owner claim is restricted to the verified email `olorunabayomiekiti@gmail.com`. The first successful verification from that email claims the single owner seat; after that, no other email can claim or access the admin dashboard. The owner ID is stored in the private database schema, not in browser code. The migration is versioned under `supabase/migrations/`.
+
+Once the final site address is chosen, add its `/admin/` URL to Supabase Authentication → URL Configuration → Redirect URLs so Supabase can return the magic-link session to the admin page. This is the only domain-specific Auth setting. Never put Supabase service-role keys or Paystack secret keys in this repository.
