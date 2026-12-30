@@ -63,3 +63,8 @@ The existing Digital Advertising masterclass page has been preserved byte-for-by
 ## Important
 
 This repository contains the website frontend. Supabase database tables, Edge Functions, Paystack dashboard settings and secrets are external services and are not copied into GitHub by this website consolidation.
+
+
+## Admin dashboard
+
+The private academy management portal is available at `/admin/` after deployment. It uses Supabase Auth magic-link sign-in and database Row Level Security. The only currently allowlisted administrator is the academy owner email configured in the SQL migration. Add the deployed site's origin to Supabase Authentication → URL Configuration → Redirect URLs before using magic-link sign-in. Never put Supabase service-role keys or Paystack secret keys in this repository.
